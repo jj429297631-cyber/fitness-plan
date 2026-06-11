@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050506">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="训练计划">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <title>训练计划</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --ink: #f5f5f7;
+      --muted: #a1a1a6;
+      --line: #2c2c2e;
+      --card: #151517;
+      --soft: #202124;
+      --accent: #30d158;
+      --accent-2: #ff375f;
+      --warn: #ffd60a;
+      --ok: #32d74b;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.34);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      letter-spacing: 0;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 20% 4%, rgba(255, 55, 95, 0.2), transparent 26%),
+        radial-gradient(circle at 86% 2%, rgba(48, 209, 88, 0.18), transparent 22%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(5, 5, 6, 0) 330px),
+        var(--bg);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 16px 14px 96px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      margin: 0 -14px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: rgba(5, 5, 6, 0.78);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: 850;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #050506;
+      border: 3px solid #050506;
+      box-shadow:
+        0 0 0 4px #ff375f,
+        0 0 0 9px #30d158,
+        0 0 0 14px #64d2ff,
+        var(--shadow);
+      flex: 0 0 auto;
+    }
+
+    .hero {
+      overflow: hidden;
+      border-radius: 26px;
+      background: #111113;
+      color: white;
+      box-shadow: var(--shadow);
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 85% 10%, rgba(255, 55, 95, 0.42), transparent 28%),
+        radial-gradient(circle at 8% 78%, rgba(48, 209, 88, 0.26), transparent 30%),
+        radial-gradient(circle at 76% 84%, rgba(100, 210, 255, 0.22), transparent 28%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      padding: 22px;
+    }
+
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+    }
+
+    .today-title {
+      margin: 18px 0 8px;
+      font-size: clamp(30px, 9vw, 52px);
+      line-height: 0.96;
+      font-weight: 900;
+      max-width: 9em;
+    }
+
+    .today-subtitle {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.55;
+      max-width: 32em;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .stat b {
+      display: block;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .tab {
+      min-height: 44px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .tab.active {
+      background: var(--ink);
+      color: #050506;
+      border-color: var(--ink);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .section {
+      margin-top: 14px;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 16px 16px 0;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .section-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .workout-card {
+      padding: 16px;
+    }
+
+    .workout-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: var(--soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .pill.warn {
+      color: var(--warn);
+      background: rgba(255, 214, 10, 0.14);
+    }
+
+    .pill.dark {
+      color: #050506;
+      background: var(--ink);
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #1c1c1e;
+    }
+
+    .step-index {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #050506;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .step h3 {
+      margin: 0 0 5px;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .done-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 46px;
+      border-radius: 14px;
+      font-weight: 900;
+    }
+
+    .primary {
+      color: #050506;
+      background: var(--accent);
+    }
+
+    .primary.done {
+      background: var(--ok);
+    }
+
+    .secondary {
+      color: var(--ink);
+      background: #242426;
+      border: 1px solid var(--line);
+    }
+
+    .grid-2 {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+      padding: 16px;
+    }
+
+    .metric {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 14px;
+      background: #1c1c1e;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .metric b {
+      display: block;
+      font-size: 23px;
+      line-height: 1.1;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+      padding: 16px;
+    }
+
+    .day-chip {
+      min-height: 72px;
+      border-radius: 14px;
+      padding: 8px 6px;
+      border: 1px solid var(--line);
+      background: #1c1c1e;
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .day-chip strong {
+      display: block;
+      color: var(--ink);
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+
+    .day-chip.today {
+      color: #050506;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .day-chip.today strong { color: #050506; }
+
+    .day-chip.done {
+      border-color: rgba(48, 209, 88, 0.35);
+      background: rgba(48, 209, 88, 0.16);
+      color: var(--ok);
+    }
+
+    .form {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .form label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .form input,
+    .form textarea,
+    .form select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #1c1c1e;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .form textarea {
+      resize: vertical;
+      min-height: 78px;
+      line-height: 1.45;
+    }
+
+    .list {
+      padding: 0 16px 16px;
+      margin: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .log-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #1c1c1e;
+      display: grid;
+      gap: 4px;
+    }
+
+    .log-item b {
+      font-size: 14px;
+    }
+
+    .log-item span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .phase {
+      padding: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .phase:first-of-type {
+      border-top: 0;
+    }
+
+    .phase h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .phase p,
+    .phase li {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .phase ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .note {
+      margin: 14px 0 0;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 214, 10, 0.14);
+      color: #ffe88f;
+      border: 1px solid rgba(255, 214, 10, 0.35);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 8;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(100%, 760px);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(5, 5, 6, 0.82);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .bottom-nav .tabs {
+      margin: 0;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    @media (max-width: 420px) {
+      .app { padding-left: 10px; padding-right: 10px; }
+      .topbar { margin-left: -10px; margin-right: -10px; padding-left: 10px; padding-right: 10px; }
+      .hero-inner { padding: 18px; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .week-grid { gap: 5px; padding: 12px; }
+      .day-chip { min-height: 66px; padding: 7px 4px; }
+      .done-row { grid-template-columns: 1fr; }
+      .bottom-nav { padding-left: 10px; padding-right: 10px; }
+      .tab { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <h1>训练计划</h1>
+          <small id="planLine">12 周 · 游泳 + 力量 + 腰背灵活性</small>
+        </div>
+        <div class="mark" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="date-row">
+          <span id="todayDate">今天</span>
+          <span id="phaseLabel">第 1 阶段</span>
+        </div>
+        <h2 class="today-title" id="todayTitle">今日计划</h2>
+        <p class="today-subtitle" id="todaySubtitle"></p>
+        <div class="hero-stats">
+          <div class="stat"><b id="weekNumber">第 1 周</b><span>正式从 2026-06-15 起算</span></div>
+          <div class="stat"><b>4 天</b><span>每周最低训练频率</span></div>
+          <div class="stat"><b>78 kg</b><span>第一目标体重区间</span></div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="页面切换">
+      <button class="tab active" data-view="today">今天</button>
+      <button class="tab" data-view="week">周课表</button>
+      <button class="tab" data-view="log">记录</button>
+      <button class="tab" data-view="plan">总计划</button>
+    </nav>
+
+    <section class="view active" id="today">
+      <div class="section">
+        <div class="section-head">
+          <h2 id="workoutName">训练内容</h2>
+          <p id="workoutGoal"></p>
+        </div>
+        <div class="workout-card">
+          <div class="workout-meta" id="workoutMeta"></div>
+          <ol class="steps" id="workoutSteps"></ol>
+          <div class="done-row">
+            <button class="primary" id="doneButton">完成今天训练</button>
+            <button class="secondary" id="skipButton">今天休息/未完成</button>
+          </div>
+          <div class="note" id="healthNote"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>今日快速记录</h2>
+          <p>体重、腰围、血压、酒精和备注会保存在本机浏览器。</p>
+        </div>
+        <form class="form" id="quickLogForm">
+          <div class="grid-2" style="padding:0; grid-template-columns: 1fr 1fr;">
+            <label>体重 kg<input type="number" step="0.1" name="weight" placeholder="82.0"></label>
+            <label>腰围 cm<input type="number" step="0.1" name="waist" placeholder="例如 92"></label>
+          </div>
+          <div class="grid-2" style="padding:0; grid-template-columns: 1fr 1fr;">
+            <label>收缩压<input type="number" name="bpHigh" placeholder="130"></label>
+            <label>舒张压<input type="number" name="bpLow" placeholder="95"></label>
+          </div>
+          <div class="grid-2" style="padding:0; grid-template-columns: 1fr 1fr;">
+            <label>喝酒<select name="alcohol"><option value="无">无</option><option value="少量">少量</option><option value="中等">中等</option><option value="喝多">喝多</option></select></label>
+            <label>腰背状态<select name="back"><option value="正常">正常</option><option value="僵硬">僵硬</option><option value="轻微疼">轻微疼</option><option value="疼痛">疼痛</option></select></label>
+          </div>
+          <label>备注<textarea name="note" placeholder="最长连续游多少米、休息几次、今天吃喝情况"></textarea></label>
+          <button class="primary" type="submit">保存记录</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="view" id="week">
+      <div class="section">
+        <div class="section-head">
+          <h2>本周安排</h2>
+          <p>错过早上训练时，晚上补力量或拉伸，不需要把整周打乱。</p>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>固定课表</h2>
+          <p>先稳定 4 天，执行两周后再根据数据加量。</p>
+        </div>
+        <div class="phase">
+          <h3>周一 08:00 · 游泳技术</h3>
+          <p>自由泳基础、蛙泳顺滑，不刷距离。</p>
+        </div>
+        <div class="phase">
+          <h3>周二 18:00 · 力量 A</h3>
+          <p>胸背肩手臂，重点补胸、背部形状和二头。</p>
+        </div>
+        <div class="phase">
+          <h3>周四 08:00 · 游泳耐力</h3>
+          <p>1000-1200 米起步，逐步减少休息次数。</p>
+        </div>
+        <div class="phase">
+          <h3>周六 16:00 · 力量 B</h3>
+          <p>腿臀核心腰背，解决久坐僵硬和腰部代偿。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="log">
+      <div class="section">
+        <div class="section-head">
+          <h2>当前指标</h2>
+          <p>这些数字来自你保存的最新记录；没有记录时显示初始目标。</p>
+        </div>
+        <div class="grid-2">
+          <div class="metric"><span>最新体重</span><b id="metricWeight">82 kg</b></div>
+          <div class="metric"><span>目标体重</span><b>78 kg</b></div>
+          <div class="metric"><span>本周完成</span><b id="metricDone">0 次</b></div>
+          <div class="metric"><span>本周饮酒</span><b id="metricAlcohol">0 次</b></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>记录列表</h2>
+          <p>后续你把这里的数据发给我，我可以据此调整计划。</p>
+        </div>
+        <ul class="list" id="logList"></ul>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>数据备份</h2>
+          <p>换手机或让我复盘前，先导出 JSON。导入会覆盖当前本机记录。</p>
+        </div>
+        <div class="form">
+          <button class="secondary" id="exportButton" type="button">导出记录 JSON</button>
+          <button class="secondary" id="importButton" type="button">导入记录 JSON</button>
+          <input class="file-input" id="importFile" type="file" accept="application/json">
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="plan">
+      <div class="section">
+        <div class="section-head">
+          <h2>12 周目标</h2>
+          <p>从健康底线开始，最后落到身材和游泳表现。</p>
+        </div>
+        <div class="phase">
+          <h3>第 1-4 周：恢复规律，打基础</h3>
+          <ul>
+            <li>每周 2 次游泳、2 次力量。</li>
+            <li>1000 米休息次数从 15-18 次降到 12 次以内。</li>
+            <li>最长连续蛙泳从 100 米提高到 150 米。</li>
+            <li>自由泳先做到 25 米不慌。</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <h3>第 5-8 周：提高强度，开始变身材</h3>
+          <ul>
+            <li>游泳单次提高到 1200-1500 米。</li>
+            <li>自由泳连续 50 米。</li>
+            <li>蛙泳连续 200 米。</li>
+            <li>力量训练稳定加重量。</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <h3>第 9-12 周：线条和表现</h3>
+          <ul>
+            <li>自由泳连续 100 米。</li>
+            <li>蛙泳连续 300 米。</li>
+            <li>1000 米休息次数降到 5-6 次以内。</li>
+            <li>体重靠近 78-80 kg，胸背肩有训练痕迹。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>健康红线</h2>
+          <p>血压、脂肪肝、尿酸和肾结晶优先于训练量。</p>
+        </div>
+        <div class="phase">
+          <ul>
+            <li>连续 7 天早晚测血压；低压经常 90 以上，先做内科/心内科评估。</li>
+            <li>第 1 个月每周最多 2 次喝酒，白酒和啤酒不要混。</li>
+            <li>白酒单次先压到 2 两以内，啤酒单次 2 瓶以内。</li>
+            <li>每周至少 4 天完全不喝酒。</li>
+            <li>腰背疼痛当天不做大重量硬拉、深蹲，改游泳轻松游和灵活性。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="底部页面切换">
+    <div class="tabs">
+      <button class="tab active" data-view="today">今天</button>
+      <button class="tab" data-view="week">周课表</button>
+      <button class="tab" data-view="log">记录</button>
+      <button class="tab" data-view="plan">总计划</button>
+    </div>
+  </nav>
+
+  <script>
+    const APP_KEY = "fitness-plan-v1";
+    const startDate = new Date("2026-06-15T00:00:00");
+
+    const workouts = {
+      swimTech: {
+        title: "游泳技术",
+        goal: "自由泳入门，蛙泳更顺。今天不刷距离，重点是动作质量。",
+        tags: ["35-50 分钟", "900-1100 米", "技术优先"],
+        steps: [
+          ["热身", "蛙泳 4 × 25 米，轻松游，每趟休 20 秒。"],
+          ["蛙泳技术", "蛙泳腿 4 × 25 米。\n慢蛙泳 4 × 25 米，蹬夹腿后身体滑一下。"],
+          ["自由泳基础", "扶板打腿 6 × 25 米。\n侧身打腿 4 × 25 米。\n单臂自由泳 4 × 25 米。\n完整自由泳 6 × 25 米，只要求不慌。"],
+          ["主项", "蛙泳 6 × 50 米，休 20 秒。"],
+          ["放松", "慢游 100 米。"]
+        ]
+      },
+      swimEndurance: {
+        title: "游泳耐力",
+        goal: "减少休息次数，提高心肺。现在先稳定 1000-1200 米。",
+        tags: ["35-50 分钟", "1000-1200 米", "少停顿"],
+        steps: [
+          ["热身", "蛙泳 200 米，前 100 米非常轻松。"],
+          ["主项一", "8 × 50 米蛙泳，休 15-20 秒。"],
+          ["主项二", "4 × 75 米蛙泳，休 25 秒。"],
+          ["自由泳技术", "4 × 25 米自由泳，技术优先，不追速度。"],
+          ["放松", "慢游 100 米。记录今天 1000 米总休息次数。"]
+        ]
+      },
+      strengthA: {
+        title: "力量 A：胸背肩手臂",
+        goal: "补胸肌、背部形状和二头，让上半身从正面和背面都更像训练过。",
+        tags: ["45-55 分钟", "健身房", "上半身"],
+        steps: [
+          ["热身", "椭圆机或快走 5 分钟。\n肩绕环、肩胛后缩、弹力带外旋 3 分钟。"],
+          ["推胸", "器械推胸或哑铃卧推 4 × 8-12 次。"],
+          ["划船", "坐姿划船 4 × 10-12 次，背发力，不耸肩。"],
+          ["下拉", "高位下拉 4 × 8-12 次，拉到锁骨附近。"],
+          ["肩部", "哑铃肩推 3 × 8-10 次。\n侧平举 3 × 12-15 次。"],
+          ["手臂和核心", "二头弯举 3 × 10-12 次。\n绳索下压或臂屈伸 3 × 10-12 次。\n平板支撑 3 × 30-45 秒。"]
+        ]
+      },
+      strengthB: {
+        title: "力量 B：腿臀核心腰背",
+        goal: "改善久坐腰背僵硬，练核心和臀腿，减少腰部代偿。",
+        tags: ["45-60 分钟", "健身房", "腰背友好"],
+        steps: [
+          ["热身", "快走或单车 5 分钟。\n髋部绕环、猫牛式、臀桥激活 5 分钟。"],
+          ["腿部", "腿举或深蹲 4 × 10-12 次。\n动作稳，不追大重量。"],
+          ["后链", "罗马尼亚硬拉 3 × 8-10 次。\n重量轻一点，感受臀腿后侧，不要压腰。"],
+          ["臀腿", "坐姿腿弯举 3 × 10-12 次。\n臀桥 4 × 12-15 次。"],
+          ["背部", "坐姿划船轻重量 3 × 12 次，改善背部僵硬。"],
+          ["核心", "死虫 3 × 10 次/侧。\n鸟狗 3 × 10 次/侧。\n侧桥 3 × 20-30 秒/侧。"]
+        ]
+      },
+      mobility: {
+        title: "恢复和腰背灵活性",
+        goal: "今天不硬练，保持身体活动，尤其处理背部和腰部僵硬。",
+        tags: ["10-30 分钟", "家里可做", "恢复"],
+        steps: [
+          ["腰背", "猫牛式 1 分钟。\n婴儿式 1 分钟。\n胸椎旋转 1 分钟/侧。"],
+          ["髋部", "髋屈肌拉伸 1 分钟/侧。\n臀桥 2 × 15 次。"],
+          ["核心", "死虫 2 × 10 次/侧。\n鸟狗 2 × 10 次/侧。"],
+          ["肩背", "靠墙天使 2 × 10 次。\n肩胛后缩 2 × 12 次。"],
+          ["散步", "饭后走 10-20 分钟。"]
+        ]
+      },
+      prepCheck: {
+        title: "启动周：身体检查",
+        goal: "明天不直接上强度，先把血压、腰背和睡眠接上，为周一正式开始做准备。",
+        tags: ["20-35 分钟", "家里可做", "启动周"],
+        steps: [
+          ["血压", "早晚各测一次血压，记录收缩压/舒张压。\n如果低压仍经常 90 以上，训练先保持中低强度。"],
+          ["腰背", "猫牛式 1 分钟。\n胸椎旋转 1 分钟/侧。\n髋屈肌拉伸 1 分钟/侧。"],
+          ["核心激活", "臀桥 2 × 15 次。\n死虫 2 × 10 次/侧。\n鸟狗 2 × 10 次/侧。"],
+          ["散步", "饭后走 20 分钟，不追速度。"],
+          ["记录", "保存体重、腰围、血压、喝酒情况。"]
+        ]
+      },
+      prepStrength: {
+        title: "启动周：轻力量",
+        goal: "熟悉器械和动作，不做到力竭，给周一正式训练留余地。",
+        tags: ["35-45 分钟", "轻重量", "启动周"],
+        steps: [
+          ["热身", "快走或单车 5 分钟。\n肩绕环、髋部绕环各 1 分钟。"],
+          ["上肢", "器械推胸 2 × 12 次。\n坐姿划船 2 × 12 次。\n高位下拉 2 × 12 次。"],
+          ["下肢", "腿举 2 × 12 次。\n臀桥 2 × 15 次。"],
+          ["核心", "平板支撑 2 × 30 秒。\n死虫 2 × 10 次/侧。"],
+          ["收尾", "全程保留 3-4 次余力，今天只是找动作感觉。"]
+        ]
+      },
+      prepSwim: {
+        title: "启动周：轻松游",
+        goal: "周日前轻松下水，找水感，不刷距离。正式计划下周一开始。",
+        tags: ["30-40 分钟", "700-900 米", "启动周"],
+        steps: [
+          ["热身", "蛙泳 4 × 25 米，休 20 秒。"],
+          ["水感", "慢蛙泳 6 × 25 米，每趟蹬夹腿后滑一下。"],
+          ["自由泳", "扶板打腿 4 × 25 米。\n完整自由泳 4 × 25 米，不追速度。"],
+          ["主项", "蛙泳 6 × 50 米，休 20-30 秒。"],
+          ["记录", "记录最长连续距离和休息次数。"]
+        ]
+      }
+    };
+
+    const schedule = {
+      1: "swimTech",
+      2: "strengthA",
+      4: "swimEndurance",
+      6: "strengthB"
+    };
+
+    const prepSchedule = {
+      "2026-06-12": "prepCheck",
+      "2026-06-13": "prepStrength",
+      "2026-06-14": "prepSwim"
+    };
+
+    const weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(APP_KEY)) || { logs: [], done: {} };
+      } catch {
+        return { logs: [], done: {} };
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(APP_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function diffDays(a, b) {
+      const one = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+      const two = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.floor((one - two) / 86400000);
+    }
+
+    function getNow() {
+      const params = new URLSearchParams(window.location.search);
+      const date = params.get("date");
+      if (date) return new Date(`${date}T00:00:00`);
+      return new Date();
+    }
+
+    function getWeekNumber(date) {
+      const days = diffDays(date, startDate);
+      if (days < 0) return 0;
+      return Math.floor(days / 7) + 1;
+    }
+
+    function getPhase(week) {
+      if (week === 0) return { label: "启动周", text: "正式计划从 2026-06-15 开始" };
+      if (week <= 4) return { label: "第 1 阶段", text: "恢复规律，打基础" };
+      if (week <= 8) return { label: "第 2 阶段", text: "提高强度，开始变身材" };
+      return { label: "第 3 阶段", text: "线条和表现" };
+    }
+
+    function getWorkoutKey(date) {
+      const dateKey = formatDate(date);
+      if (prepSchedule[dateKey]) return prepSchedule[dateKey];
+      if (diffDays(date, startDate) < 0) return "mobility";
+      return schedule[date.getDay()] || "mobility";
+    }
+
+    function renderToday() {
+      const now = getNow();
+      const dateKey = formatDate(now);
+      const week = getWeekNumber(now);
+      const phase = getPhase(week);
+      const key = getWorkoutKey(now);
+      const workout = workouts[key];
+      const isDone = state.done[dateKey] === "done";
+      const isSkipped = state.done[dateKey] === "skipped";
+
+      document.getElementById("todayDate").textContent = `${formatDate(now)} · ${weekdayNames[now.getDay()]}`;
+      document.getElementById("weekNumber").textContent = week === 0 ? "启动周" : `第 ${week} 周`;
+      document.getElementById("phaseLabel").textContent = `${phase.label} · ${phase.text}`;
+      document.getElementById("todayTitle").textContent = workout.title;
+      document.getElementById("todaySubtitle").textContent = workout.goal;
+      document.getElementById("workoutName").textContent = workout.title;
+      document.getElementById("workoutGoal").textContent = workout.goal;
+
+      const meta = document.getElementById("workoutMeta");
+      meta.innerHTML = workout.tags.map((tag, i) => `<span class="pill ${i === 2 ? "dark" : ""}">${tag}</span>`).join("");
+
+      const steps = document.getElementById("workoutSteps");
+      steps.innerHTML = workout.steps.map((step, index) => `
+        <li class="step">
+          <div class="step-index">${index + 1}</div>
+          <div><h3>${step[0]}</h3><p>${step[1]}</p></div>
+        </li>
+      `).join("");
+
+      const doneButton = document.getElementById("doneButton");
+      doneButton.textContent = isDone ? "今天已完成" : "完成今天训练";
+      doneButton.classList.toggle("done", isDone);
+      document.getElementById("skipButton").textContent = isSkipped ? "已标记休息" : "今天休息/未完成";
+
+      document.getElementById("healthNote").textContent =
+        "健康红线：如果今天低压仍在 90 以上、明显头晕、胸闷、腰背疼痛加重，训练降级为恢复和散步。喝酒当天不要做高强度力量。";
+    }
+
+    function startOfWeek(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const offset = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + offset);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function renderWeek() {
+      const now = getNow();
+      const monday = startOfWeek(now);
+      const grid = document.getElementById("weekGrid");
+      const chips = [];
+      for (let i = 0; i < 7; i += 1) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const key = getWorkoutKey(d);
+        const dateKey = formatDate(d);
+        const cls = [
+          "day-chip",
+          formatDate(d) === formatDate(now) ? "today" : "",
+          state.done[dateKey] === "done" ? "done" : ""
+        ].filter(Boolean).join(" ");
+        chips.push(`<div class="${cls}"><strong>${d.getDate()}</strong>${weekdayNames[d.getDay()]}<br>${workouts[key].title.replace("：", "<br>")}</div>`);
+      }
+      grid.innerHTML = chips.join("");
+    }
+
+    function saveQuickLog(event) {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const today = formatDate(getNow());
+      const log = {
+        date: today,
+        time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+        weight: form.get("weight"),
+        waist: form.get("waist"),
+        bpHigh: form.get("bpHigh"),
+        bpLow: form.get("bpLow"),
+        alcohol: form.get("alcohol"),
+        back: form.get("back"),
+        note: form.get("note")
+      };
+      state.logs = [log, ...state.logs.filter(item => !(item.date === today && item.time === log.time))].slice(0, 120);
+      saveState(state);
+      event.currentTarget.reset();
+      renderLogs();
+      renderWeek();
+      alert("已保存。");
+    }
+
+    function setDone(status) {
+      const today = formatDate(getNow());
+      state.done[today] = status;
+      saveState(state);
+      renderToday();
+      renderWeek();
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const list = document.getElementById("logList");
+      const latestWeight = state.logs.find(item => item.weight);
+      document.getElementById("metricWeight").textContent = latestWeight ? `${latestWeight.weight} kg` : "82 kg";
+
+      const now = getNow();
+      const monday = startOfWeek(now);
+      const weekDates = new Set();
+      for (let i = 0; i < 7; i += 1) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        weekDates.add(formatDate(d));
+      }
+      const doneCount = Object.entries(state.done).filter(([date, status]) => weekDates.has(date) && status === "done").length;
+      const alcoholCount = state.logs.filter(item => weekDates.has(item.date) && item.alcohol && item.alcohol !== "无").length;
+      document.getElementById("metricDone").textContent = `${doneCount} 次`;
+      document.getElementById("metricAlcohol").textContent = `${alcoholCount} 次`;
+
+      if (!state.logs.length) {
+        list.innerHTML = `<li class="log-item"><b>还没有记录</b><span>今天训练后保存第一条即可。</span></li>`;
+        return;
+      }
+
+      list.innerHTML = state.logs.slice(0, 30).map(item => {
+        const parts = [];
+        if (item.weight) parts.push(`体重 ${item.weight} kg`);
+        if (item.waist) parts.push(`腰围 ${item.waist} cm`);
+        if (item.bpHigh || item.bpLow) parts.push(`血压 ${item.bpHigh || "-"} / ${item.bpLow || "-"}`);
+        if (item.alcohol) parts.push(`喝酒 ${item.alcohol}`);
+        if (item.back) parts.push(`腰背 ${item.back}`);
+        if (item.note) parts.push(item.note);
+        return `<li class="log-item"><b>${item.date} ${item.time}</b><span>${parts.join(" · ") || "无额外内容"}</span></li>`;
+      }).join("");
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === viewId));
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.view === viewId));
+      if (viewId === "log") renderLogs();
+      if (viewId === "week") renderWeek();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `fitness-plan-data-${formatDate(new Date())}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.logs) || typeof parsed.done !== "object") {
+            throw new Error("bad file");
+          }
+          state = parsed;
+          saveState(state);
+          renderToday();
+          renderWeek();
+          renderLogs();
+          alert("导入完成。");
+        } catch {
+          alert("导入失败：文件格式不对。");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => switchView(tab.dataset.view));
+    });
+
+    document.getElementById("quickLogForm").addEventListener("submit", saveQuickLog);
+    document.getElementById("doneButton").addEventListener("click", () => setDone("done"));
+    document.getElementById("skipButton").addEventListener("click", () => setDone("skipped"));
+    document.getElementById("exportButton").addEventListener("click", exportData);
+    document.getElementById("importButton").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) importData(file);
+      event.target.value = "";
+    });
+
+    renderToday();
+    renderWeek();
+    renderLogs();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
