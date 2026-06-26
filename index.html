@@ -568,7 +568,7 @@
         <h2 class="today-title" id="todayTitle">今日计划</h2>
         <p class="today-subtitle" id="todaySubtitle"></p>
         <div class="hero-stats">
-          <div class="stat"><b id="weekNumber">第 1 周</b><span>正式从 2026-06-15 起算</span></div>
+          <div class="stat"><b id="weekNumber">第 1 周</b><span>正式从 2026-06-29 起算</span></div>
           <div class="stat"><b>4 天</b><span>每周最低训练频率</span></div>
           <div class="stat"><b>78 kg</b><span>第一目标体重区间</span></div>
         </div>
@@ -755,7 +755,7 @@
 
   <script>
     const APP_KEY = "fitness-plan-v1";
-    const startDate = new Date("2026-06-15T00:00:00");
+    const startDate = new Date("2026-06-29T00:00:00");
 
     const workouts = {
       swimTech: {
@@ -820,9 +820,21 @@
           ["散步", "饭后走 10-20 分钟。"]
         ]
       },
+      restartSwim: {
+        title: "重启日：游泳复盘",
+        goal: "今天早上已经下水，算重启成功。不要补练，把数据记下来，晚上只做腰背恢复。",
+        tags: ["已游泳", "10-20 分钟恢复", "重启缓冲"],
+        steps: [
+          ["记录游泳", "保存今天游了多少米、总用时、最长连续距离、休息次数。\n如果忘了准确数字，先写大概，不要空着。"],
+          ["身体反馈", "记录今天腰背、肩、膝盖有没有不舒服。\n如果肩或腰明显疼，接下来一周游泳强度降低。"],
+          ["晚上恢复", "猫牛式 1 分钟。\n胸椎旋转 1 分钟/侧。\n髋屈肌拉伸 1 分钟/侧。\n靠墙天使 2 × 10 次。"],
+          ["饮食", "今天不要用游泳奖励自己喝多。\n晚餐主食正常少量，蛋白质吃够，尽量不夜宵。"],
+          ["准备", "把下周一到周六的 4 次训练先当成最低任务，不追求补回之前落下的量。"]
+        ]
+      },
       prepCheck: {
-        title: "启动周：身体检查",
-        goal: "明天不直接上强度，先把血压、腰背和睡眠接上，为周一正式开始做准备。",
+        title: "重启缓冲：身体检查",
+        goal: "断训后先把血压、腰背和睡眠接上，为周一正式开始做准备。",
         tags: ["20-35 分钟", "家里可做", "启动周"],
         steps: [
           ["血压", "早晚各测一次血压，记录收缩压/舒张压。\n如果低压仍经常 90 以上，训练先保持中低强度。"],
@@ -833,7 +845,7 @@
         ]
       },
       prepStrength: {
-        title: "启动周：轻力量",
+        title: "重启缓冲：轻力量",
         goal: "熟悉器械和动作，不做到力竭，给周一正式训练留余地。",
         tags: ["35-45 分钟", "轻重量", "启动周"],
         steps: [
@@ -845,7 +857,7 @@
         ]
       },
       prepSwim: {
-        title: "启动周：轻松游",
+        title: "重启缓冲：轻松游",
         goal: "周日前轻松下水，找水感，不刷距离。正式计划下周一开始。",
         tags: ["30-40 分钟", "700-900 米", "启动周"],
         steps: [
@@ -866,9 +878,9 @@
     };
 
     const prepSchedule = {
-      "2026-06-12": "prepCheck",
-      "2026-06-13": "prepStrength",
-      "2026-06-14": "prepSwim"
+      "2026-06-26": "restartSwim",
+      "2026-06-27": "prepCheck",
+      "2026-06-28": "prepStrength"
     };
 
     const weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -914,7 +926,7 @@
     }
 
     function getPhase(week) {
-      if (week === 0) return { label: "启动周", text: "正式计划从 2026-06-15 开始" };
+      if (week === 0) return { label: "重启缓冲", text: "正式计划从 2026-06-29 开始" };
       if (week <= 4) return { label: "第 1 阶段", text: "恢复规律，打基础" };
       if (week <= 8) return { label: "第 2 阶段", text: "提高强度，开始变身材" };
       return { label: "第 3 阶段", text: "线条和表现" };
