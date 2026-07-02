@@ -415,6 +415,12 @@
       color: var(--ok);
     }
 
+    .day-chip.skipped {
+      border-color: rgba(255, 214, 10, 0.34);
+      background: rgba(255, 214, 10, 0.14);
+      color: var(--warn);
+    }
+
     .form {
       display: grid;
       gap: 10px;
@@ -533,6 +539,13 @@
       display: none;
     }
 
+    .export-text {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+
     @media (max-width: 420px) {
       .app { padding-left: 10px; padding-right: 10px; }
       .topbar { margin-left: -10px; margin-right: -10px; padding-left: 10px; padding-right: 10px; }
@@ -638,6 +651,10 @@
           <p>先稳定 4 天，执行两周后再根据数据加量。</p>
         </div>
         <div class="phase">
+          <h3>本周临时调整</h3>
+          <p>你已在周一、周三完成游泳，周二力量未做；本周不再补游泳，周四改为力量 A，周六做力量 B。</p>
+        </div>
+        <div class="phase">
           <h3>周一 08:00 · 游泳技术</h3>
           <p>自由泳基础、蛙泳顺滑，不刷距离。</p>
         </div>
@@ -681,10 +698,15 @@
       <div class="section">
         <div class="section-head">
           <h2>数据备份</h2>
-          <p>换手机或让我复盘前，先导出 JSON。导入会覆盖当前本机记录。</p>
+          <p>先生成复盘文本，可复制后发微信或直接粘贴给我；JSON 用于换手机备份。</p>
         </div>
         <div class="form">
-          <button class="secondary" id="exportButton" type="button">导出记录 JSON</button>
+          <button class="primary" id="buildReviewButton" type="button">生成复盘文本</button>
+          <button class="secondary" id="copyReviewButton" type="button">复制文本</button>
+          <button class="secondary" id="shareReviewButton" type="button">分享文本</button>
+          <button class="secondary" id="downloadTextButton" type="button">下载 TXT</button>
+          <textarea class="export-text" id="exportText" readonly placeholder="点“生成复盘文本”后，这里会出现可以发微信、粘贴给 Codex 的内容。"></textarea>
+          <button class="secondary" id="exportButton" type="button">下载 JSON 备份</button>
           <button class="secondary" id="importButton" type="button">导入记录 JSON</button>
           <input class="file-input" id="importFile" type="file" accept="application/json">
         </div>
@@ -741,6 +763,22 @@
           </ul>
         </div>
       </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>7 月能力模块</h2>
+          <p>借鉴极简训练思路，但按你的腰背和当前训练基础降级执行。</p>
+        </div>
+        <div class="phase">
+          <h3>农夫行走</h3>
+          <ul>
+            <li>放在周二和周六力量训练最后。</li>
+            <li>20-40 米 × 4-6 组，组间休 60-90 秒。</li>
+            <li>核心收紧、站直、不耸肩、不左右晃。</li>
+            <li>腰背不舒服时减重或取消，不硬扛。</li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -755,6 +793,7 @@
 
   <script>
     const APP_KEY = "fitness-plan-v1";
+    const APP_VERSION = "2026-07-02-farmer-carry-export";
     const startDate = new Date("2026-06-29T00:00:00");
 
     const workouts = {
@@ -784,28 +823,44 @@
       },
       strengthA: {
         title: "力量 A：胸背肩手臂",
-        goal: "补胸肌、背部形状和二头，让上半身从正面和背面都更像训练过。",
-        tags: ["45-55 分钟", "健身房", "上半身"],
+        goal: "补胸肌、背部形状和二头。7 月加入农夫行走，练握力、核心和姿势。",
+        tags: ["45-60 分钟", "健身房", "7月农夫行走"],
         steps: [
           ["热身", "椭圆机或快走 5 分钟。\n肩绕环、肩胛后缩、弹力带外旋 3 分钟。"],
           ["推胸", "器械推胸或哑铃卧推 4 × 8-12 次。"],
           ["划船", "坐姿划船 4 × 10-12 次，背发力，不耸肩。"],
           ["下拉", "高位下拉 4 × 8-12 次，拉到锁骨附近。"],
           ["肩部", "哑铃肩推 3 × 8-10 次。\n侧平举 3 × 12-15 次。"],
-          ["手臂和核心", "二头弯举 3 × 10-12 次。\n绳索下压或臂屈伸 3 × 10-12 次。\n平板支撑 3 × 30-45 秒。"]
+          ["手臂和核心", "二头弯举 3 × 10-12 次。\n绳索下压或臂屈伸 3 × 10-12 次。\n平板支撑 3 × 30-45 秒。"],
+          ["7 月模块：农夫行走", "两手各拎一个哑铃或壶铃，站直不耸肩。\n20-40 米 × 4 组，组间休 60-90 秒。\n重量标准：有压力，但身体不左右晃。"]
         ]
       },
       strengthB: {
         title: "力量 B：腿臀核心腰背",
-        goal: "改善久坐腰背僵硬，练核心和臀腿，减少腰部代偿。",
-        tags: ["45-60 分钟", "健身房", "腰背友好"],
+        goal: "改善久坐腰背僵硬，练核心和臀腿。7 月继续用农夫行走补姿势和握力。",
+        tags: ["45-65 分钟", "健身房", "7月农夫行走"],
         steps: [
           ["热身", "快走或单车 5 分钟。\n髋部绕环、猫牛式、臀桥激活 5 分钟。"],
           ["腿部", "腿举或深蹲 4 × 10-12 次。\n动作稳，不追大重量。"],
           ["后链", "罗马尼亚硬拉 3 × 8-10 次。\n重量轻一点，感受臀腿后侧，不要压腰。"],
           ["臀腿", "坐姿腿弯举 3 × 10-12 次。\n臀桥 4 × 12-15 次。"],
           ["背部", "坐姿划船轻重量 3 × 12 次，改善背部僵硬。"],
-          ["核心", "死虫 3 × 10 次/侧。\n鸟狗 3 × 10 次/侧。\n侧桥 3 × 20-30 秒/侧。"]
+          ["核心", "死虫 3 × 10 次/侧。\n鸟狗 3 × 10 次/侧。\n侧桥 3 × 20-30 秒/侧。"],
+          ["7 月模块：农夫行走", "两手各拎一个哑铃或壶铃。\n20-40 米 × 4-6 组，组间休 60-90 秒。\n腰背不舒服时减重，不要硬扛。"]
+        ]
+      },
+      strengthCatchup: {
+        title: "力量 A：补周二课",
+        goal: "周一和周三已经游泳，周二力量没做。今天只补力量 A，不再加游泳。",
+        tags: ["45-60 分钟", "健身房", "补课不加量"],
+        steps: [
+          ["热身", "椭圆机或快走 5 分钟。\n肩绕环、肩胛后缩、弹力带外旋 3 分钟。"],
+          ["推胸", "器械推胸或哑铃卧推 4 × 8-12 次，保留 2 次余力。"],
+          ["划船", "坐姿划船 4 × 10-12 次，背发力，不耸肩。"],
+          ["下拉", "高位下拉 3-4 × 8-12 次，动作稳，不追大重量。"],
+          ["肩部", "哑铃肩推 3 × 8-10 次。\n侧平举 3 × 12-15 次。"],
+          ["手臂和核心", "二头弯举 3 × 10-12 次。\n绳索下压或臂屈伸 3 × 10-12 次。\n平板支撑 3 × 30-45 秒。"],
+          ["7 月模块：农夫行走", "20-40 米 × 4 组。\n今天是重启后的第一节力量，有压力即可，不做到力竭。"]
         ]
       },
       mobility: {
@@ -880,7 +935,10 @@
     const prepSchedule = {
       "2026-06-26": "restartSwim",
       "2026-06-27": "prepCheck",
-      "2026-06-28": "prepStrength"
+      "2026-06-28": "prepStrength",
+      "2026-07-01": "swimEndurance",
+      "2026-07-02": "strengthCatchup",
+      "2026-07-03": "mobility"
     };
 
     const weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -898,6 +956,62 @@
     }
 
     let state = loadState();
+
+    function ensureArray(value) {
+      return Array.isArray(value) ? value : [];
+    }
+
+    function hasLogForDate(date, marker) {
+      return ensureArray(state.logs).some(item => item.date === date && (!marker || item.marker === marker));
+    }
+
+    function applyPlanMigrations() {
+      state.logs = ensureArray(state.logs);
+      state.done = state.done && typeof state.done === "object" ? state.done : {};
+      state.migrations = state.migrations && typeof state.migrations === "object" ? state.migrations : {};
+
+      if (!state.migrations.week20260702) {
+        if (!state.done["2026-06-29"]) state.done["2026-06-29"] = "done";
+        if (!state.done["2026-06-30"]) state.done["2026-06-30"] = "skipped";
+        if (!state.done["2026-07-01"]) state.done["2026-07-01"] = "done";
+
+        const seededLogs = [
+          {
+            date: "2026-06-29",
+            time: "08:00",
+            alcohol: "未记录",
+            back: "未记录",
+            note: "用户反馈：周一已游泳。具体距离、用时、休息次数待补充。",
+            marker: "seed-20260702"
+          },
+          {
+            date: "2026-06-30",
+            time: "18:00",
+            alcohol: "未记录",
+            back: "未记录",
+            note: "用户反馈：周二力量训练未完成。后续不硬补，7/2 改为力量 A。",
+            marker: "seed-20260702"
+          },
+          {
+            date: "2026-07-01",
+            time: "08:00",
+            alcohol: "未记录",
+            back: "未记录",
+            note: "用户反馈：周三已游泳，作为本周第二次游泳。具体距离、用时、休息次数待补充。",
+            marker: "seed-20260702"
+          }
+        ];
+
+        seededLogs.reverse().forEach(log => {
+          if (!hasLogForDate(log.date, log.marker)) state.logs.unshift(log);
+        });
+
+        state.migrations.week20260702 = true;
+        saveState(state);
+      }
+    }
+
+    applyPlanMigrations();
 
     function formatDate(date) {
       const y = date.getFullYear();
@@ -999,7 +1113,8 @@
         const cls = [
           "day-chip",
           formatDate(d) === formatDate(now) ? "today" : "",
-          state.done[dateKey] === "done" ? "done" : ""
+          state.done[dateKey] === "done" ? "done" : "",
+          state.done[dateKey] === "skipped" ? "skipped" : ""
         ].filter(Boolean).join(" ");
         chips.push(`<div class="${cls}"><strong>${d.getDate()}</strong>${weekdayNames[d.getDay()]}<br>${workouts[key].title.replace("：", "<br>")}</div>`);
       }
@@ -1052,7 +1167,7 @@
         weekDates.add(formatDate(d));
       }
       const doneCount = Object.entries(state.done).filter(([date, status]) => weekDates.has(date) && status === "done").length;
-      const alcoholCount = state.logs.filter(item => weekDates.has(item.date) && item.alcohol && item.alcohol !== "无").length;
+      const alcoholCount = state.logs.filter(item => weekDates.has(item.date) && item.alcohol && item.alcohol !== "无" && item.alcohol !== "未记录").length;
       document.getElementById("metricDone").textContent = `${doneCount} 次`;
       document.getElementById("metricAlcohol").textContent = `${alcoholCount} 次`;
 
@@ -1081,8 +1196,139 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function getStatusLabel(status) {
+      if (status === "done") return "已完成";
+      if (status === "skipped") return "未完成/休息";
+      return "未记录";
+    }
+
+    function getLogLinesForDate(dateKey) {
+      const logs = state.logs.filter(item => item.date === dateKey);
+      if (!logs.length) return ["无记录"];
+      return logs.map(item => {
+        const parts = [];
+        if (item.weight) parts.push(`体重 ${item.weight}kg`);
+        if (item.waist) parts.push(`腰围 ${item.waist}cm`);
+        if (item.bpHigh || item.bpLow) parts.push(`血压 ${item.bpHigh || "-"}/${item.bpLow || "-"}`);
+        if (item.alcohol) parts.push(`喝酒 ${item.alcohol}`);
+        if (item.back) parts.push(`腰背 ${item.back}`);
+        if (item.note) parts.push(`备注：${item.note}`);
+        return `${item.time || "--:--"} ${parts.join("；") || "无额外内容"}`;
+      });
+    }
+
+    function buildReviewText() {
+      const now = getNow();
+      const monday = startOfWeek(now);
+      const week = getWeekNumber(now);
+      const lines = [
+        "【训练复盘导出】",
+        `导出日期：${formatDate(new Date())}`,
+        `APP版本：${APP_VERSION}`,
+        `当前周期：第 ${week} 周，正式从 2026-06-29 起算`,
+        "",
+        "【本周完成情况】"
+      ];
+
+      for (let i = 0; i < 7; i += 1) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const dateKey = formatDate(d);
+        const workout = workouts[getWorkoutKey(d)];
+        lines.push(`${dateKey} ${weekdayNames[d.getDay()]}｜${workout.title}｜${getStatusLabel(state.done[dateKey])}`);
+        getLogLinesForDate(dateKey).forEach(line => lines.push(`  - ${line}`));
+      }
+
+      const latestWeight = state.logs.find(item => item.weight);
+      const latestWaist = state.logs.find(item => item.waist);
+      const latestBp = state.logs.find(item => item.bpHigh || item.bpLow);
+      const alcoholCount = state.logs.filter(item => {
+        const itemDate = new Date(`${item.date}T00:00:00`);
+        return diffDays(itemDate, monday) >= 0 && diffDays(itemDate, monday) < 7 && item.alcohol && item.alcohol !== "无" && item.alcohol !== "未记录";
+      }).length;
+
+      lines.push("");
+      lines.push("【最新指标】");
+      lines.push(`体重：${latestWeight && latestWeight.weight ? `${latestWeight.weight}kg（${latestWeight.date}）` : "未记录"}`);
+      lines.push(`腰围：${latestWaist && latestWaist.waist ? `${latestWaist.waist}cm（${latestWaist.date}）` : "未记录"}`);
+      lines.push(`血压：${latestBp ? `${latestBp.bpHigh || "-"}/${latestBp.bpLow || "-"}（${latestBp.date}）` : "未记录"}`);
+      lines.push(`本周饮酒记录次数：${alcoholCount}`);
+      lines.push("");
+      lines.push("【下次请帮我判断】");
+      lines.push("1. 下周训练是否需要加量或降级？");
+      lines.push("2. 游泳距离、休息次数、自由泳练习是否需要调整？");
+      lines.push("3. 力量训练和7月农夫行走模块是否需要调整？");
+
+      return lines.join("\n");
+    }
+
+    function getExportText() {
+      const field = document.getElementById("exportText");
+      if (!field.value.trim()) field.value = buildReviewText();
+      return field.value;
+    }
+
+    async function copyReviewText() {
+      const field = document.getElementById("exportText");
+      const text = getExportText();
+      if (window.FitnessBridge && typeof window.FitnessBridge.copyText === "function") {
+        window.FitnessBridge.copyText(text);
+        alert("已复制。可以粘贴到微信或这里。");
+        return;
+      }
+      field.focus();
+      field.select();
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const copied = document.execCommand("copy");
+          if (!copied) throw new Error("copy command failed");
+        }
+        alert("已复制。可以粘贴到微信或这里。");
+      } catch {
+        alert("自动复制失败。文本已经选中，请手动复制。");
+      }
+    }
+
+    async function shareReviewText() {
+      const text = getExportText();
+      if (window.FitnessBridge && typeof window.FitnessBridge.shareText === "function") {
+        window.FitnessBridge.shareText(text);
+        return;
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "训练复盘", text });
+          return;
+        } catch {
+          // User cancellation falls back to copy so the text is still usable.
+        }
+      }
+      await copyReviewText();
+    }
+
+    function downloadText() {
+      const blob = new Blob([getExportText()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `fitness-review-${formatDate(new Date())}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
     function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const payload = {
+        app: "fitness-plan",
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        reviewText: buildReviewText(),
+        state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -1098,10 +1344,11 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!parsed || !Array.isArray(parsed.logs) || typeof parsed.done !== "object") {
+          const importedState = parsed && parsed.state ? parsed.state : parsed;
+          if (!importedState || !Array.isArray(importedState.logs) || typeof importedState.done !== "object") {
             throw new Error("bad file");
           }
-          state = parsed;
+          state = importedState;
           saveState(state);
           renderToday();
           renderWeek();
@@ -1121,6 +1368,12 @@
     document.getElementById("quickLogForm").addEventListener("submit", saveQuickLog);
     document.getElementById("doneButton").addEventListener("click", () => setDone("done"));
     document.getElementById("skipButton").addEventListener("click", () => setDone("skipped"));
+    document.getElementById("buildReviewButton").addEventListener("click", () => {
+      document.getElementById("exportText").value = buildReviewText();
+    });
+    document.getElementById("copyReviewButton").addEventListener("click", copyReviewText);
+    document.getElementById("shareReviewButton").addEventListener("click", shareReviewText);
+    document.getElementById("downloadTextButton").addEventListener("click", downloadText);
     document.getElementById("exportButton").addEventListener("click", exportData);
     document.getElementById("importButton").addEventListener("click", () => document.getElementById("importFile").click());
     document.getElementById("importFile").addEventListener("change", event => {
